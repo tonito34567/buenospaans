@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1e8">
+  <title>Español met Arjette</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #201c17;
+      --muted: #6c6258;
+      --paper: #fffaf2;
+      --page: #f7f1e8;
+      --line: #dfd3c3;
+      --rose: #c94f5f;
+      --blue: #287c87;
+      --green: #4f8a5b;
+      --gold: #d9982f;
+      --shadow: 0 18px 42px rgba(43, 31, 20, .12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(40, 124, 135, .08) 0 1px, transparent 1px 100%),
+        linear-gradient(0deg, rgba(201, 79, 95, .07) 0 1px, transparent 1px 100%),
+        var(--page);
+      background-size: 34px 34px;
+      color: var(--ink);
+    }
+
+    button, input, select { font: inherit; }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: rgba(255, 250, 242, .78);
+    }
+
+    .sidebar {
+      min-height: 100dvh;
+      padding: 20px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 242, .9);
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .sun {
+      width: 54px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, #ffe3a3 0 14px, transparent 15px),
+        conic-gradient(from 8deg, #c94f5f, #d9982f, #4f8a5b, #287c87, #c94f5f);
+      box-shadow: inset 0 0 0 6px #fff8ec, 0 10px 22px rgba(90, 55, 28, .16);
+    }
+
+    h1 {
+      font-size: 1.16rem;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .profile button, .nav button, .tiny, .primary, .secondary, .choice {
+      border: 1px solid var(--line);
+      background: #fffaf2;
+      border-radius: var(--radius);
+      min-height: 44px;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .profile button.active {
+      background: #201c17;
+      color: #fffaf2;
+      border-color: #201c17;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      text-align: left;
+      padding: 0 12px;
+    }
+
+    .nav button.active {
+      border-color: var(--blue);
+      background: #e9f4f3;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+    }
+
+    .meter {
+      height: 9px;
+      border-radius: 99px;
+      background: #eadfce;
+      overflow: hidden;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: var(--value, 0%);
+      background: linear-gradient(90deg, var(--rose), var(--gold), var(--green));
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .streak {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: .95rem;
+      white-space: nowrap;
+    }
+
+    .view {
+      display: none;
+      animation: rise .22s ease;
+    }
+
+    .view.active { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      min-height: 190px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(120deg, rgba(255, 250, 242, .84), rgba(255, 250, 242, .44)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420' viewBox='0 0 900 420'%3E%3Crect width='900' height='420' fill='%23f3d79c'/%3E%3Cpath d='M0 303c117-70 185-61 292-20s203 58 317 12 196-48 291 15v110H0z' fill='%23287c87'/%3E%3Cpath d='M0 342c91-31 185-22 281-3 138 28 244 9 349-31 101-39 184-43 270-9v121H0z' fill='%234f8a5b'/%3E%3Ccircle cx='712' cy='92' r='46' fill='%23d9982f'/%3E%3Cpath d='M97 255h112l-56-93zM298 252h134l-67-112zM502 258h116l-58-92z' fill='%23fffaf2' opacity='.9'/%3E%3Cpath d='M97 255h112M298 252h134M502 258h116' stroke='%23201c17' stroke-width='6' opacity='.18'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero h2 {
+      max-width: 600px;
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 4.2rem);
+      line-height: .95;
+      letter-spacing: 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin: 24px 0 12px;
+    }
+
+    h2, h3, p { margin-top: 0; }
+
+    h2 {
+      font-size: clamp(1.5rem, 4.5vw, 2.35rem);
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .level-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .level-card.active {
+      border-color: var(--blue);
+      background: #e9f4f3;
+    }
+
+    .level-card.locked {
+      opacity: .62;
+    }
+
+    .level-card button:disabled {
+      cursor: not-allowed;
+      opacity: .7;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 242, .92);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .lesson-card {
+      min-height: 172px;
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+    }
+
+    .tag {
+      width: fit-content;
+      border-radius: 99px;
+      background: #efe3d4;
+      padding: 5px 9px;
+      color: #5a5149;
+      font-size: .8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .primary, .secondary, .tiny {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .secondary { background: #fffaf2; }
+
+    .tiny {
+      min-height: 36px;
+      font-size: .9rem;
+    }
+
+    .practice {
+      display: grid;
+      gap: 14px;
+      max-width: 760px;
+    }
+
+    .prompt {
+      font-size: clamp(2.2rem, 9vw, 5rem);
+      line-height: .95;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .answer {
+      min-height: 52px;
+      border: 1px dashed #c6b9a8;
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      background: #fffdf8;
+      color: var(--muted);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      text-align: left;
+      padding: 13px;
+      min-height: 64px;
+      background: #fffdf8;
+    }
+
+    .choice.correct {
+      border-color: var(--green);
+      background: #edf7ee;
+    }
+
+    .choice.wrong {
+      border-color: var(--rose);
+      background: #faecee;
+    }
+
+    .word-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .word {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fffdf8;
+    }
+
+    .word strong { display: block; }
+
+    .conversation {
+      display: grid;
+      gap: 10px;
+      max-width: 760px;
+    }
+
+    .bubble {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      width: fit-content;
+      max-width: min(92%, 620px);
+    }
+
+    .bubble.me {
+      justify-self: end;
+      background: #e9f4f3;
+      border-color: #b7d5d3;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffdf8;
+      color: var(--ink);
+      padding: 0 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .footer-space { height: 18px; }
+
+    @media (hover: hover) {
+      button:hover { transform: translateY(-1px); }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        display: block;
+        padding-bottom: 76px;
+      }
+
+      .sidebar {
+        min-height: auto;
+        position: fixed;
+        z-index: 10;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      }
+
+      .brand, .status { display: none; }
+
+      .profile {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0 0 8px;
+      }
+
+      .profile button {
+        min-height: 36px;
+        padding: 0 4px;
+        font-size: .8rem;
+      }
+
+      .nav {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+
+      .nav button {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        min-height: 48px;
+        padding: 0 4px;
+        font-size: .75rem;
+      }
+
+      .nav span:first-child { font-size: 1.1rem; }
+
+      main { padding: 14px; }
+
+      .topbar { align-items: start; }
+
+      .grid, .word-list, .stats, .level-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 170px;
+        padding: 16px;
+      }
+
+      .section-title {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand" aria-label="Español met Arjette">
+        <div class="sun" aria-hidden="true"></div>
+        <div>
+          <h1>Español met Arjette</h1>
+          <p class="subtitle">Samen leren, hardop oefenen.</p>
+        </div>
+      </div>
+
+      <div class="profile" aria-label="Profiel kiezen">
+        <button data-profile="tonito" class="active">Tonito</button>
+        <button data-profile="arjette">Arjette</button>
+        <button data-profile="sara">Sara</button>
+        <button data-profile="joshua">Joshua</button>
+      </div>
+
+      <nav class="nav" aria-label="Navigatie">
+        <button data-view="home" class="active"><span>⌂</span><span>Vandaag</span></button>
+        <button data-view="practice"><span>◆</span><span>Oefenen</span></button>
+        <button data-view="speak"><span>◉</span><span>Spreken</span></button>
+        <button data-view="words"><span>▤</span><span>Woorden</span></button>
+        <button data-view="chat"><span>♡</span><span>Dialoog</span></button>
+      </nav>
+
+      <div class="status">
+        <div>
+          <strong id="sideName">Tonito</strong>
+          <div class="muted"><span id="sideXp">0</span> XP · streak <span id="sideStreak">0</span></div>
+        </div>
+        <div class="meter" aria-label="Dagdoel"><span id="sideMeter"></span></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Vandaag</h1>
+          <p class="subtitle" id="pageSubtitle">Kies een korte sessie. Vijf minuten is genoeg om ritme te bouwen.</p>
+        </div>
+        <div class="streak" aria-label="Voortgang"><span>XP</span><strong id="topXp">0</strong></div>
+      </div>
+
+      <section id="home" class="view active">
+        <div class="hero">
+          <h2>Leer Spaans door te praten.</h2>
+        </div>
+        <div class="section-title">
+          <div>
+            <h2>Niveaus</h2>
+            <p class="muted">Beginner, gevorderd en expert hebben elk 100 woorden plus spreekzinnen. Volgende niveau opent bij 75%.</p>
+          </div>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="section-title">
+          <div>
+            <h2>Dagtraining</h2>
+            <p class="muted">Snelle lessen, directe feedback en woorden die je echt kunt gebruiken.</p>
+          </div>
+          <button class="secondary" id="resetToday">↻ Reset dag</button>
+        </div>
+        <div class="grid" id="lessonGrid"></div>
+
+        <div class="section-title">
+          <div>
+            <h2>Jullie samen</h2>
+            <p class="muted">Wissel profielen op dezelfde telefoon of gebruik ieder je eigen upload.</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="card stat"><strong id="statKnown">0</strong><span class="muted">woorden gezien</span></div>
+          <div class="card stat"><strong id="statSpoken">0</strong><span class="muted">spreekpogingen</span></div>
+          <div class="card stat"><strong id="statCorrect">0</strong><span class="muted">goed</span></div>
+          <div class="card stat"><strong id="statGoal">0%</strong><span class="muted">huidig niveau</span></div>
+        </div>
+      </section>
+
+      <section id="practice" class="view">
+        <div class="practice card">
+          <div class="tag" id="practiceTag">Vertaal</div>
+          <h2 class="prompt" id="practicePrompt">Hola</h2>
+          <div class="answer" id="practiceHint">Kies de beste Nederlandse betekenis.</div>
+          <div class="choices" id="choices"></div>
+          <div class="toolbar">
+            <button class="primary" id="nextQuestion">Volgende</button>
+            <button class="secondary" id="hearQuestion">▶ Luister</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="speak" class="view">
+        <div class="practice card">
+          <div class="tag">Uitspraak</div>
+          <h2 class="prompt" id="speakPrompt">Buenos días</h2>
+          <p class="muted" id="speakMeaning">Goedemorgen</p>
+          <div class="answer" id="speechResult">Tik op microfoon en spreek de Spaanse zin uit.</div>
+          <div class="toolbar">
+            <button class="primary" id="recordBtn">◉ Spreek</button>
+            <button class="secondary" id="playSpeak">▶ Voorbeeld</button>
+            <button class="secondary" id="nextSpeak">Volgende zin</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="words" class="view">
+        <div class="section-title">
+          <div>
+            <h2>Woordenbank</h2>
+            <p class="muted">Tik op luisteren, zeg hardop na, markeer wat blijft hangen.</p>
+          </div>
+          <input id="searchWords" type="search" placeholder="Zoek woord">
+        </div>
+        <div class="word-list" id="wordList"></div>
+      </section>
+
+      <section id="chat" class="view">
+        <div class="conversation" id="conversation"></div>
+        <div class="input-row">
+          <input id="chatInput" placeholder="Antwoord in het Spaans">
+          <button class="primary" id="sendChat">Stuur</button>
+        </div>
+      </section>
+
+      <div class="footer-space"></div>
+    </main>
+  </div>
+
+  <script>
+    const levelOrder = ["beginner", "advanced", "expert"];
+    const levelNames = { beginner: "Beginner", advanced: "Gevorderd", expert: "Expert" };
+    const profiles = {
+      tonito: "Tonito",
+      arjette: "Arjette",
+      sara: "Sara",
+      joshua: "Joshua"
+    };
+
+    function parseItems(level, raw, type) {
+      return raw.trim().split("\n").map((line, index) => {
+        const [spanish, dutch, category] = line.split("|");
+        return { id: `${level}-${type}-${index}`, level, type, spanish, dutch, category };
+      });
+    }
+
+    const beginnerWords = parseItems("beginner", `
+hola|hallo|begroeting
+adiós|dag|begroeting
+gracias|dank je|sociaal
+por favor|alsjeblieft|sociaal
+sí|ja|basis
+no|nee|basis
+perdón|sorry|sociaal
+lo siento|het spijt me|sociaal
+buenos días|goedemorgen|tijd
+buenas tardes|goedemiddag|tijd
+buenas noches|goedenavond|tijd
+hoy|vandaag|tijd
+mañana|morgen|tijd
+ayer|gisteren|tijd
+ahora|nu|tijd
+luego|later|tijd
+uno|een|getallen
+dos|twee|getallen
+tres|drie|getallen
+cuatro|vier|getallen
+cinco|vijf|getallen
+seis|zes|getallen
+siete|zeven|getallen
+ocho|acht|getallen
+nueve|negen|getallen
+diez|tien|getallen
+rojo|rood|kleuren
+azul|blauw|kleuren
+verde|groen|kleuren
+amarillo|geel|kleuren
+blanco|wit|kleuren
+negro|zwart|kleuren
+grande|groot|beschrijven
+pequeño|klein|beschrijven
+bueno|goed|beschrijven
+malo|slecht|beschrijven
+bonito|mooi|beschrijven
+rápido|snel|beschrijven
+lento|langzaam|beschrijven
+fácil|makkelijk|beschrijven
+difícil|moeilijk|beschrijven
+agua|water|eten
+café|koffie|eten
+té|thee|eten
+leche|melk|eten
+pan|brood|eten
+queso|kaas|eten
+arroz|rijst|eten
+pollo|kip|eten
+pescado|vis|eten
+carne|vlees|eten
+fruta|fruit|eten
+manzana|appel|eten
+naranja|sinaasappel|eten
+mesa|tafel|thuis
+silla|stoel|thuis
+cama|bed|thuis
+puerta|deur|thuis
+ventana|raam|thuis
+casa|huis|plaatsen
+calle|straat|plaatsen
+tienda|winkel|plaatsen
+baño|toilet|plaatsen
+hotel|hotel|plaatsen
+playa|strand|plaatsen
+tren|trein|reizen
+autobús|bus|reizen
+coche|auto|reizen
+bicicleta|fiets|reizen
+billete|kaartje|reizen
+mapa|kaart|reizen
+madre|moeder|familie
+padre|vader|familie
+hermana|zus|familie
+hermano|broer|familie
+amigo|vriend|mensen
+amiga|vriendin|mensen
+niño|jongen|mensen
+niña|meisje|mensen
+hombre|man|mensen
+mujer|vrouw|mensen
+yo|ik|persoon
+tú|jij|persoon
+él|hij|persoon
+ella|zij|persoon
+nosotros|wij|persoon
+quiero|ik wil|werkwoorden
+tengo|ik heb|werkwoorden
+soy|ik ben|werkwoorden
+estoy|ik ben|werkwoorden
+voy|ik ga|werkwoorden
+como|ik eet|werkwoorden
+bebo|ik drink|werkwoorden
+hablo|ik spreek|werkwoorden
+entiendo|ik begrijp|werkwoorden
+escucho|ik luister|werkwoorden
+veo|ik zie|werkwoorden
+necesito|ik heb nodig|werkwoorden
+puedo|ik kan|werkwoorden
+vamos|laten we gaan|werkwoorden
+`, "woord");
+
+    const advancedWords = parseItems("advanced", `
+aunque|hoewel|verband
+porque|omdat|verband
+entonces|dus|verband
+sin embargo|echter|verband
+además|bovendien|verband
+quizás|misschien|nuance
+todavía|nog steeds|tijd
+ya|al|tijd
+pronto|binnenkort|tijd
+temprano|vroeg|tijd
+tarde|laat|tijd
+reunión|vergadering|werk
+trabajo|werk|werk
+oficina|kantoor|werk
+empresa|bedrijf|werk
+jefe|baas|werk
+compañero|collega|werk
+cliente|klant|werk
+proyecto|project|werk
+correo|e-mail|werk
+llamada|telefoongesprek|werk
+salario|salaris|werk
+acuerdo|afspraak|werk
+equipo|team|werk
+salud|gezondheid|gezondheid
+médico|arts|gezondheid
+farmacia|apotheek|gezondheid
+dolor|pijn|gezondheid
+cabeza|hoofd|lichaam
+espalda|rug|lichaam
+brazo|arm|lichaam
+pierna|been|lichaam
+corazón|hart|lichaam
+cansado|moe|gevoel
+enfermo|ziek|gevoel
+contento|tevreden|gevoel
+preocupado|bezorgd|gevoel
+seguro|veilig|gevoel
+peligroso|gevaarlijk|gevoel
+barato|goedkoop|winkelen
+caro|duur|winkelen
+precio|prijs|winkelen
+descuento|korting|winkelen
+recibo|bonnetje|winkelen
+tarjeta|pas|winkelen
+efectivo|contant geld|winkelen
+probador|pashokje|winkelen
+talla|maat|winkelen
+ropa|kleding|winkelen
+zapatos|schoenen|winkelen
+chaqueta|jas|winkelen
+camisa|overhemd|winkelen
+vestido|jurk|winkelen
+viaje|reis|reizen
+vuelo|vlucht|reizen
+aeropuerto|luchthaven|reizen
+maleta|koffer|reizen
+pasaporte|paspoort|reizen
+reserva|reservering|reizen
+entrada|toegangsbewijs|reizen
+salida|vertrek|reizen
+llegada|aankomst|reizen
+retraso|vertraging|reizen
+habitación|kamer|hotel
+llave|sleutel|hotel
+ducha|douche|hotel
+desayuno|ontbijt|hotel
+recepción|receptie|hotel
+limpio|schoon|hotel
+sucio|vies|hotel
+ruidoso|luidruchtig|hotel
+tranquilo|rustig|hotel
+barrio|wijk|stad
+puente|brug|stad
+plaza|plein|stad
+iglesia|kerk|stad
+museo|museum|stad
+mercado|markt|stad
+parada|halte|stad
+esquina|hoek|stad
+derecha|rechts|richting
+izquierda|links|richting
+recto|rechtdoor|richting
+cerca|dichtbij|richting
+lejos|ver weg|richting
+arriba|boven|richting
+abajo|beneden|richting
+conozco|ik ken|werkwoorden
+creo|ik geloof|werkwoorden
+pienso|ik denk|werkwoorden
+prefiero|ik geef de voorkeur aan|werkwoorden
+espero|ik hoop|werkwoorden
+busco|ik zoek|werkwoorden
+encuentro|ik vind|werkwoorden
+aprendo|ik leer|werkwoorden
+recuerdo|ik herinner me|werkwoorden
+olvido|ik vergeet|werkwoorden
+resuelvo|ik los op|werkwoorden
+mejora|verbetering|werk
+agenda|agenda|werk
+`, "woord");
+
+    const expertWords = parseItems("expert", `
+matiz|nuance|abstract
+supuesto|aanname|abstract
+consecuencia|gevolg|abstract
+ventaja|voordeel|abstract
+desventaja|nadeel|abstract
+riesgo|risico|abstract
+plazo|termijn|abstract
+reto|uitdaging|abstract
+logro|prestatie|abstract
+fracaso|mislukking|abstract
+confianza|vertrouwen|gevoel
+duda|twijfel|gevoel
+vergüenza|schaamte|gevoel
+orgullo|trots|gevoel
+alivio|opluchting|gevoel
+enfado|boosheid|gevoel
+ternura|tederheid|gevoel
+ansiedad|angst|gevoel
+costumbre|gewoonte|leven
+desarrollo|ontwikkeling|leven
+crecimiento|groei|leven
+cambio|verandering|leven
+elección|keuze|leven
+decisión|besluit|leven
+propósito|doel|leven
+prioridad|prioriteit|leven
+compromiso|toewijding|leven
+responsabilidad|verantwoordelijkheid|leven
+gobierno|regering|maatschappij
+ley|wet|maatschappij
+derecho|recht|maatschappij
+deber|plicht|maatschappij
+ciudadano|burger|maatschappij
+impuesto|belasting|maatschappij
+vivienda|huisvesting|maatschappij
+empleo|werkgelegenheid|maatschappij
+igualdad|gelijkheid|maatschappij
+libertad|vrijheid|maatschappij
+noticia|nieuws|media
+titular|kop|media
+fuente|bron|media
+encuesta|peiling|media
+artículo|artikel|media
+entrevista|interview|media
+red social|sociaal netwerk|media
+pantalla|scherm|techniek
+archivo|bestand|techniek
+contraseña|wachtwoord|techniek
+enlace|link|techniek
+descarga|download|techniek
+ajuste|instelling|techniek
+privacidad|privacy|techniek
+seguridad|beveiliging|techniek
+herramienta|gereedschap|techniek
+aprendizaje|leerproces|leren
+pronunciación|uitspraak|leren
+fluidez|vloeiendheid|leren
+gramática|grammatica|leren
+vocabulario|woordenschat|leren
+significado|betekenis|leren
+traducción|vertaling|leren
+ejemplo|voorbeeld|leren
+explicación|uitleg|leren
+regla|regel|leren
+medio ambiente|milieu|natuur
+sequía|droogte|natuur
+inundación|overstroming|natuur
+incendio|brand|natuur
+energía|energie|natuur
+reciclaje|recycling|natuur
+residuo|afval|natuur
+bosque|bos|natuur
+montaña|berg|natuur
+isla|eiland|natuur
+presupuesto|budget|geld
+ahorro|spaargeld|geld
+gasto|uitgave|geld
+deuda|schuld|geld
+inversión|investering|geld
+interés|rente|geld
+cuenta|rekening|geld
+factura|factuur|geld
+préstamo|lening|geld
+beneficio|winst|geld
+negociar|onderhandelen|werkwoorden
+argumentar|beargumenteren|werkwoorden
+resumir|samenvatten|werkwoorden
+profundizar|verdiepen|werkwoorden
+suponer|veronderstellen|werkwoorden
+averiguar|uitzoeken|werkwoorden
+aprovechar|benutten|werkwoorden
+aplazar|uitstellen|werkwoorden
+despedirse|afscheid nemen|werkwoorden
+arrepentirse|spijt hebben|werkwoorden
+plantear|voorstellen|werkwoorden
+cuestionar|in twijfel trekken|werkwoorden
+sostener|volhouden|werkwoorden
+criterio|criterium|abstract
+alcance|reikwijdte|abstract
+hallazgo|bevinding|abstract
+`, "woord");
+
+    const phraseItems = [
+      ...parseItems("beginner", `
+¿Cómo te llamas?|Hoe heet jij?|zin
+Me llamo Arjette|Ik heet Arjette|zin
+No entiendo|Ik begrijp het niet|zin
+¿Puedes repetir?|Kun je dat herhalen?|zin
+Quiero agua|Ik wil water|zin
+Tengo hambre|Ik heb honger|zin
+Tengo sed|Ik heb dorst|zin
+¿Dónde está el baño?|Waar is het toilet?|zin
+La cuenta, por favor|De rekening, alsjeblieft|zin
+Me gusta la playa|Ik vind het strand leuk|zin
+Vamos al hotel|Laten we naar het hotel gaan|zin
+Hablo un poco de español|Ik spreek een beetje Spaans|zin
+Estoy aprendiendo|Ik ben aan het leren|zin
+Es muy bonito|Het is heel mooi|zin
+Hasta mañana|Tot morgen|zin
+`, "zin"),
+      ...parseItems("advanced", `
+Creo que tenemos una reserva|Ik denk dat we een reservering hebben|zin
+Prefiero una mesa tranquila|Ik heb liever een rustige tafel|zin
+¿Podría ayudarme, por favor?|Zou u mij kunnen helpen?|zin
+Estoy buscando la estación|Ik zoek het station|zin
+El tren tiene retraso|De trein heeft vertraging|zin
+Necesito cambiar mi billete|Ik moet mijn kaartje veranderen|zin
+Me duele la cabeza|Ik heb hoofdpijn|zin
+¿Aceptan tarjeta?|Accepteert u een pinpas?|zin
+Quisiera probar otra talla|Ik wil graag een andere maat passen|zin
+Mañana tenemos una reunión|Morgen hebben we een vergadering|zin
+No estoy de acuerdo|Ik ben het niet eens|zin
+Me parece una buena idea|Het lijkt mij een goed idee|zin
+¿Cuánto tiempo tarda?|Hoe lang duurt het?|zin
+Voy a pensarlo|Ik ga erover nadenken|zin
+Gracias por tu ayuda|Bedankt voor je hulp|zin
+`, "zin"),
+      ...parseItems("expert", `
+Aunque entiendo tu punto, veo otro riesgo|Hoewel ik je punt begrijp, zie ik een ander risico|zin
+No se trata solo del precio|Het gaat niet alleen om de prijs|zin
+Me gustaría profundizar en ese tema|Ik zou dat onderwerp graag verdiepen|zin
+La decisión tendrá consecuencias a largo plazo|Het besluit zal gevolgen hebben op lange termijn|zin
+Según esta fuente, la situación está cambiando|Volgens deze bron verandert de situatie|zin
+Conviene comparar varias opciones|Het is verstandig meerdere opties te vergelijken|zin
+No quiero sacar conclusiones demasiado rápido|Ik wil niet te snel conclusies trekken|zin
+Si hubiera sabido eso, habría elegido otra cosa|Als ik dat had geweten, had ik iets anders gekozen|zin
+Me da la impresión de que falta contexto|Ik heb de indruk dat context ontbreekt|zin
+Podemos aplazarlo hasta tener más información|We kunnen het uitstellen tot we meer informatie hebben|zin
+La prioridad es mantener la confianza|De prioriteit is vertrouwen behouden|zin
+Eso depende de cómo lo interpretes|Dat hangt ervan af hoe je het interpreteert|zin
+Me arrepiento de no haber preguntado antes|Ik heb spijt dat ik niet eerder heb gevraagd|zin
+La explicación fue clara y convincente|De uitleg was helder en overtuigend|zin
+Hablemos con calma antes de decidir|Laten we rustig praten voordat we beslissen|zin
+`, "zin")
+    ];
+
+    const words = [...beginnerWords, ...advancedWords, ...expertWords, ...phraseItems];
+
+    const lessons = [
+      { title: "Start met praten", text: "Luister, spreek na en pak woorden uit je actieve niveau.", view: "speak", tag: "5 min" },
+      { title: "Snelle vertaling", text: "Elke goede vertaling telt richting de 75% niveaugrens.", view: "practice", tag: "3 min" },
+      { title: "Mini-dialoog", text: "Oefen zinnen die passen bij beginner, gevorderd of expert.", view: "chat", tag: "7 min" }
+    ];
+
+    const chatScripts = {
+      beginner: [
+        { bot: "Hola, ¿cómo estás?", hint: "Zeg bijvoorbeeld: Estoy bien." },
+        { bot: "¿Quieres café o agua?", hint: "Antwoord met: Quiero café / Quiero agua." },
+        { bot: "¿Dónde está la playa?", hint: "Probeer: La playa está cerca." },
+        { bot: "Muy bien. ¿Vamos?", hint: "Zeg: Sí, vamos." }
+      ],
+      advanced: [
+        { bot: "Buenos días, ¿tiene una reserva?", hint: "Zeg: Sí, tenemos una reserva." },
+        { bot: "El tren tiene retraso. ¿Qué hacemos?", hint: "Zeg: Podemos esperar / Necesito cambiar mi billete." },
+        { bot: "¿Aceptan tarjeta?", hint: "Zeg: Sí, aceptamos tarjeta." },
+        { bot: "¿Estás de acuerdo?", hint: "Zeg: No estoy de acuerdo / Me parece bien." }
+      ],
+      expert: [
+        { bot: "¿Cuál es el mayor riesgo de esta decisión?", hint: "Begin met: Creo que el mayor riesgo es..." },
+        { bot: "¿Qué fuente te parece más fiable?", hint: "Zeg: Según esta fuente..." },
+        { bot: "¿Podemos aplazarlo?", hint: "Antwoord met nuance: Podemos aplazarlo hasta..." },
+        { bot: "Resume tu opinión en una frase.", hint: "Begin met: En resumen..." }
+      ]
+    };
+
+    const state = {
+      profile: profiles[localStorage.getItem("spanish-profile")] ? localStorage.getItem("spanish-profile") : "tonito",
+      currentView: "home",
+      level: localStorage.getItem("spanish-level") || "beginner",
+      practiceIndex: 0,
+      speakIndex: 6,
+      chatIndex: 0,
+      data: JSON.parse(localStorage.getItem("spanish-progress") || "{}")
+    };
+
+    function profileData() {
+      if (state.profile === "tonito" && state.data.ik && !state.data.tonito) {
+        state.data.tonito = state.data.ik;
+        delete state.data.ik;
+      }
+      if (!state.data[state.profile]) {
+        state.data[state.profile] = { xp: 0, correct: 0, spoken: 0, known: [], mastered: {}, day: todayKey(), dayXp: 0 };
+      }
+      const data = state.data[state.profile];
+      if (!data.mastered) data.mastered = {};
+      if (!Array.isArray(data.known)) data.known = [];
+      if (data.day !== todayKey()) {
+        data.day = todayKey();
+        data.dayXp = 0;
+      }
+      return data;
+    }
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function save() {
+      localStorage.setItem("spanish-profile", state.profile);
+      localStorage.setItem("spanish-level", state.level);
+      localStorage.setItem("spanish-progress", JSON.stringify(state.data));
+      renderStats();
+      renderLevels();
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES";
+      utterance.rate = .86;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function addXp(amount, item, mastered = false) {
+      const data = profileData();
+      data.xp += amount;
+      data.dayXp += amount;
+      if (item && !data.known.includes(item.id)) data.known.push(item.id);
+      if (item && mastered) data.mastered[item.id] = true;
+      save();
+    }
+
+    function currentItems() {
+      return words.filter(item => item.level === state.level);
+    }
+
+    function levelItems(level) {
+      return words.filter(item => item.level === level);
+    }
+
+    function levelPercent(level) {
+      const data = profileData();
+      const items = levelItems(level);
+      const mastered = items.filter(item => data.mastered[item.id]).length;
+      return Math.round((mastered / items.length) * 100);
+    }
+
+    function levelUnlocked(level) {
+      const index = levelOrder.indexOf(level);
+      if (index <= 0) return true;
+      return levelPercent(levelOrder[index - 1]) >= 75;
+    }
+
+    function setLevel(level) {
+      if (!levelUnlocked(level)) return;
+      state.level = level;
+      state.practiceIndex = 0;
+      state.speakIndex = 0;
+      save();
+      if (state.currentView === "practice") renderPractice();
+      if (state.currentView === "speak") renderSpeak();
+      if (state.currentView === "words") renderWords();
+      if (state.currentView === "chat") renderChat();
+    }
+
+    function setView(view) {
+      state.currentView = view;
+      document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === view));
+      document.querySelectorAll(".nav button").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+      const copy = {
+        home: ["Vandaag", "Kies een korte sessie. Vijf minuten is genoeg om ritme te bouwen."],
+        practice: ["Oefenen", "Vertaal actief. Fouten zijn gewoon data."],
+        speak: ["Spreken", "Gebruik je stem. Op iPhone werkt herkenning meestal via Safari minder goed dan op Chrome Android."],
+        words: ["Woorden", "Luister, herhaal en bouw jullie eigen basiswoordenschat."],
+        chat: ["Dialoog", "Korte gesprekjes die je straks echt kunt gebruiken."]
+      };
+      document.getElementById("pageTitle").textContent = copy[view][0];
+      document.getElementById("pageSubtitle").textContent = copy[view][1];
+      if (view === "practice") renderPractice();
+      if (view === "speak") renderSpeak();
+      if (view === "words") renderWords();
+      if (view === "chat") renderChat();
+    }
+
+    function renderStats() {
+      const data = profileData();
+      const goal = Math.min(100, Math.round((data.dayXp / 30) * 100));
+      const name = profiles[state.profile] || "Tonito";
+      const activeItems = currentItems();
+      const knownInLevel = activeItems.filter(item => data.known.includes(item.id)).length;
+      document.getElementById("sideName").textContent = name;
+      document.getElementById("sideXp").textContent = data.xp;
+      document.getElementById("sideStreak").textContent = data.dayXp > 0 ? 1 : 0;
+      document.getElementById("sideMeter").style.setProperty("--value", goal + "%");
+      document.getElementById("topXp").textContent = data.xp;
+      document.getElementById("statKnown").textContent = knownInLevel;
+      document.getElementById("statSpoken").textContent = data.spoken;
+      document.getElementById("statCorrect").textContent = data.correct;
+      document.getElementById("statGoal").textContent = levelPercent(state.level) + "%";
+      document.querySelectorAll(".profile button").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === state.profile));
+    }
+
+    function renderLevels() {
+      const grid = document.getElementById("levelGrid");
+      if (!grid) return;
+      grid.innerHTML = levelOrder.map(level => {
+        const percent = levelPercent(level);
+        const unlocked = levelUnlocked(level);
+        const total = levelItems(level).length;
+        const wordTotal = levelItems(level).filter(item => item.type === "woord").length;
+        const text = unlocked ? "Kies niveau" : "Gesloten tot 75%";
+        return `
+          <article class="card level-card ${state.level === level ? "active" : ""} ${unlocked ? "" : "locked"}">
+            <div>
+              <div class="tag">${wordTotal} woorden · ${total - wordTotal} zinnen</div>
+              <h3>${levelNames[level]}</h3>
+              <p class="muted">${percent}% gehaald. ${level === "beginner" ? "De basis voor reizen en dagelijks praten." : level === "advanced" ? "Meer nuance voor plannen, werk en hulp vragen." : "Lange zinnen, meningen en abstracte taal."}</p>
+            </div>
+            <div class="meter" aria-label="${levelNames[level]} voortgang"><span style="--value: ${percent}%"></span></div>
+            <button class="${state.level === level ? "primary" : "secondary"}" data-level="${level}" ${unlocked ? "" : "disabled"}>${state.level === level ? "Actief" : text}</button>
+          </article>
+        `;
+      }).join("");
+      grid.querySelectorAll("[data-level]").forEach(button => {
+        button.addEventListener("click", () => setLevel(button.dataset.level));
+      });
+    }
+
+    function renderLessons() {
+      const grid = document.getElementById("lessonGrid");
+      grid.innerHTML = lessons.map((lesson, index) => `
+        <article class="card lesson-card">
+          <div>
+            <div class="tag">${lesson.tag}</div>
+            <h3>${lesson.title}</h3>
+            <p class="muted">${lesson.text}</p>
+          </div>
+          <button class="primary" data-start="${lesson.view}">Start</button>
+        </article>
+      `).join("");
+      grid.querySelectorAll("[data-start]").forEach(button => {
+        button.addEventListener("click", () => setView(button.dataset.start));
+      });
+    }
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - .5);
+    }
+
+    function renderPractice() {
+      const items = currentItems();
+      const item = items[state.practiceIndex % items.length];
+      const others = shuffle(items.filter(w => w.dutch !== item.dutch)).slice(0, 3).map(w => w.dutch);
+      const options = shuffle([item.dutch, ...others]);
+      document.getElementById("practicePrompt").textContent = item.spanish;
+      document.getElementById("practiceTag").textContent = `${levelNames[state.level]} · ${item.category}`;
+      document.getElementById("practiceHint").textContent = "Kies de beste Nederlandse betekenis.";
+      document.getElementById("choices").innerHTML = options.map(option => `<button class="choice">${option}</button>`).join("");
+      document.querySelectorAll(".choice").forEach(button => {
+        button.addEventListener("click", () => {
+          const ok = button.textContent === item.dutch;
+          button.classList.add(ok ? "correct" : "wrong");
+          document.getElementById("practiceHint").textContent = ok ? `Goed. ${levelPercent(state.level)}% van ${levelNames[state.level]} gehaald.` : `Bijna. Het betekent: ${item.dutch}.`;
+          if (ok) {
+            profileData().correct += 1;
+            addXp(5, item, true);
+            speak(item.spanish);
+          } else {
+            addXp(1, item, false);
+          }
+        }, { once: true });
+      });
+    }
+
+    function renderSpeak() {
+      const items = currentItems();
+      const item = items[state.speakIndex % items.length];
+      document.getElementById("speakPrompt").textContent = item.spanish;
+      document.getElementById("speakMeaning").textContent = `${item.dutch} · ${levelNames[state.level]}`;
+      document.getElementById("speechResult").textContent = "Tik op microfoon en spreek de Spaanse zin uit.";
+    }
+
+    function normalize(text) {
+      return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f¿?.,!]/g, "").trim();
+    }
+
+    function startRecording() {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const items = currentItems();
+      const item = items[state.speakIndex % items.length];
+      const result = document.getElementById("speechResult");
+      if (!Recognition) {
+        result.textContent = "Deze browser ondersteunt spraakherkenning niet. Luisteren werkt wel; spreek hardop na en tik daarna op Volgende zin.";
+        profileData().spoken += 1;
+        addXp(2, item, false);
+        return;
+      }
+      const recognition = new Recognition();
+      recognition.lang = "es-ES";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      result.textContent = "Ik luister...";
+      recognition.onresult = event => {
+        const heard = event.results[0][0].transcript;
+        const target = normalize(item.spanish);
+        const close = normalize(heard).includes(target) || target.includes(normalize(heard));
+        profileData().spoken += 1;
+        if (close) profileData().correct += 1;
+        addXp(close ? 7 : 3, item, close);
+        result.textContent = close ? `Klinkt goed: "${heard}". ${levelPercent(state.level)}% gehaald.` : `Ik hoorde "${heard}". Doel: ${item.spanish}. Probeer nog eens langzaam.`;
+      };
+      recognition.onerror = () => {
+        result.textContent = "Microfoon niet beschikbaar of geweigerd. Je kunt nog steeds met de voorbeeldstem oefenen.";
+      };
+      recognition.start();
+    }
+
+    function renderWords() {
+      const query = normalize(document.getElementById("searchWords").value || "");
+      const data = profileData();
+      const filtered = currentItems().filter(w => normalize([w.spanish, w.dutch, w.category].join(" ")).includes(query));
+      document.getElementById("wordList").innerHTML = filtered.map(w => `
+        <div class="word">
+          <div><strong>${w.spanish}</strong><span class="muted">${w.dutch} · ${w.category}${data.mastered[w.id] ? " · gehaald" : ""}</span></div>
+          <button class="tiny" data-say="${w.id}">▶</button>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-say]").forEach(button => {
+        button.addEventListener("click", () => {
+          const item = words.find(w => w.id === button.dataset.say);
+          speak(item.spanish);
+          addXp(1, item, false);
+        });
+      });
+    }
+
+    function renderChat() {
+      const box = document.getElementById("conversation");
+      const script = chatScripts[state.level];
+      const step = script[state.chatIndex % script.length];
+      box.innerHTML = `
+        <div class="bubble"><strong>${levelNames[state.level]}</strong><br>${step.bot}<br><span class="muted">${step.hint}</span></div>
+      `;
+      speak(step.bot);
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const value = input.value.trim();
+      if (!value) return;
+      const box = document.getElementById("conversation");
+      const me = document.createElement("div");
+      me.className = "bubble me";
+      me.textContent = value;
+      box.appendChild(me);
+      addXp(4, null, false);
+      input.value = "";
+      state.chatIndex += 1;
+      setTimeout(() => renderChat(), 600);
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => setView(button.dataset.view));
+    });
+
+    document.querySelectorAll(".profile button").forEach(button => {
+      button.addEventListener("click", () => {
+        state.profile = button.dataset.profile;
+        save();
+      });
+    });
+
+    document.getElementById("nextQuestion").addEventListener("click", () => {
+      state.practiceIndex += 1;
+      renderPractice();
+    });
+
+    document.getElementById("hearQuestion").addEventListener("click", () => {
+      const items = currentItems();
+      speak(items[state.practiceIndex % items.length].spanish);
+    });
+    document.getElementById("playSpeak").addEventListener("click", () => {
+      const items = currentItems();
+      speak(items[state.speakIndex % items.length].spanish);
+    });
+    document.getElementById("recordBtn").addEventListener("click", startRecording);
+    document.getElementById("nextSpeak").addEventListener("click", () => {
+      state.speakIndex += 1;
+      renderSpeak();
+    });
+    document.getElementById("searchWords").addEventListener("input", renderWords);
+    document.getElementById("sendChat").addEventListener("click", sendChat);
+    document.getElementById("chatInput").addEventListener("keydown", event => {
+      if (event.key === "Enter") sendChat();
+    });
+    document.getElementById("resetToday").addEventListener("click", () => {
+      profileData().dayXp = 0;
+      save();
+    });
+
+    renderLessons();
+    renderStats();
+    renderLevels();
+    renderPractice();
+    renderSpeak();
+    renderWords();
+  </script>
+</body>
+</html>
